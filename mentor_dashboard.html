@@ -266,10 +266,11 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
-    .badge-present { background: #15803d; color: #fff; }
-    .badge-late { background: #b45309; color: #fff; }
-    .badge-absent { background: #dc2626; color: #fff; }
-    .badge-none { background: #333; color: #999; }
+    .badge-present  { background: #15803d; color: #fff; }
+    .badge-late     { background: #b45309; color: #fff; }
+    .badge-halfday  { background: #1e3a5f; color: #60a5fa; }
+    .badge-absent   { background: #dc2626; color: #fff; }
+    .badge-none     { background: #333; color: #999; }
     
     @media (max-width: 768px) {
       .hide-on-pc { display: block; }
@@ -407,6 +408,7 @@
                 <button id="filterAll" onclick="setAttFilter('all')" style="padding: 10px 14px; border: none; background: var(--neon-green); color: #000; font-weight: 600; font-size: 0.85rem; cursor: pointer;">All</button>
                 <button id="filterPresent" onclick="setAttFilter('present')" style="padding: 10px 14px; border: none; background: transparent; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer; border-left: 1px solid #333;">Present</button>
                 <button id="filterLate" onclick="setAttFilter('late')" style="padding: 10px 14px; border: none; background: transparent; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer; border-left: 1px solid #333;">Late</button>
+                <button id="filterHalfday" onclick="setAttFilter('halfday')" style="padding: 10px 14px; border: none; background: transparent; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer; border-left: 1px solid #333;">Half Day</button>
                 <button id="filterAbsent" onclick="setAttFilter('absent')" style="padding: 10px 14px; border: none; background: transparent; color: #fff; font-weight: 600; font-size: 0.85rem; cursor: pointer; border-left: 1px solid #333;">Absent</button>
               </div>
             </div>
@@ -483,7 +485,7 @@
       cachedRows = [];
       activeAttFilter = 'all';
       // Reset filter button styles
-      ['filterAll', 'filterPresent', 'filterLate', 'filterAbsent'].forEach((id, i) => {
+      ['filterAll', 'filterPresent', 'filterLate', 'filterHalfday', 'filterAbsent'].forEach((id, i) => {
         const btn = document.getElementById(id);
         if (btn) {
           btn.style.background = i === 0 ? 'var(--neon-green)' : 'transparent';
@@ -529,9 +531,10 @@
         const attStatus = att ? att.status : 'none';
         let attBadge = '<span class="badge badge-none">Not Marked</span>';
         if (att) {
-          if (att.status === 'present') attBadge = '<span class="badge badge-present">Present</span>';
-          else if (att.status === 'late') attBadge = '<span class="badge badge-late">Late</span>';
-          else if (att.status === 'absent') attBadge = '<span class="badge badge-absent">Absent</span>';
+          if (att.status === 'present')      attBadge = '<span class="badge badge-present">Present</span>';
+          else if (att.status === 'late')    attBadge = '<span class="badge badge-late">Late</span>';
+          else if (att.status === 'halfday') attBadge = '<span class="badge badge-halfday">Half Day</span>';
+          else if (att.status === 'absent')  attBadge = '<span class="badge badge-absent">Absent</span>';
         }
 
         const rowHtml = `
@@ -559,10 +562,11 @@
 
     function setAttFilter(status) {
       activeAttFilter = status;
-      const ids = ['filterAll', 'filterPresent', 'filterLate', 'filterAbsent'];
-      const vals = ['all', 'present', 'late', 'absent'];
+      const ids  = ['filterAll', 'filterPresent', 'filterLate', 'filterHalfday', 'filterAbsent'];
+      const vals = ['all', 'present', 'late', 'halfday', 'absent'];
       ids.forEach((id, i) => {
         const btn = document.getElementById(id);
+        if (!btn) return;
         if (vals[i] === status) {
           btn.style.background = 'var(--neon-green)';
           btn.style.color = '#000';
