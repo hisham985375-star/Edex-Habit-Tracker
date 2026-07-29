@@ -37,7 +37,8 @@
     .badge { display:inline-block; padding:4px 12px; border-radius:20px; font-weight:700; font-size:0.85rem; min-width:36px; text-align:center; }
     .badge-present { background:#14532d; color:#4ade80; }
     .badge-late    { background:#451a03; color:#fb923c; }
-    .badge-absent  { background:#450a0a; color:#f87171; }
+    .badge-absent   { background:#450a0a; color:#f87171; }
+    .badge-halfday  { background:#1e3a5f; color:#60a5fa; }
     .btn-export { display:flex; align-items:center; gap:8px; padding:10px 18px; background:#1a1a1a; border:1px solid #333; border-radius:10px; color:#ccff00; font-weight:600; font-size:0.9rem; cursor:pointer; transition:all 0.2s; }
     .btn-export:hover { background:#222; border-color:#ccff00; }
     .summary-header-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
@@ -136,6 +137,7 @@
                     <th>Student</th>
                     <th style="text-align:center;">Present</th>
                     <th style="text-align:center;">Late</th>
+                    <th style="text-align:center;">Half Day</th>
                     <th style="text-align:center;">Absent</th>
                   </tr>
                 </thead>
@@ -255,12 +257,13 @@
         return;
       }
       const counts = {};
-      students.forEach(s => { counts[s.id] = { name: s.full_name, present: 0, late: 0, absent: 0 }; });
+      students.forEach(s => { counts[s.id] = { name: s.full_name, present: 0, late: 0, halfday: 0, absent: 0 }; });
       (allRecords || []).forEach(r => {
         if (!counts[r.user_id]) return;
-        if (r.status === 'present')     counts[r.user_id].present++;
-        else if (r.status === 'late')   counts[r.user_id].late++;
-        else if (r.status === 'absent') counts[r.user_id].absent++;
+        if (r.status === 'present')      counts[r.user_id].present++;
+        else if (r.status === 'late')    counts[r.user_id].late++;
+        else if (r.status === 'halfday') counts[r.user_id].halfday++;
+        else if (r.status === 'absent')  counts[r.user_id].absent++;
       });
       summaryData = Object.values(counts).sort((a, b) => a.name.localeCompare(b.name));
       summaryLoaded = true;
@@ -281,6 +284,7 @@
           <td style="font-weight:600;color:#fff;">${(s.name || '').toUpperCase()}</td>
           <td style="text-align:center;"><span class="badge badge-present">${s.present}</span></td>
           <td style="text-align:center;"><span class="badge badge-late">${s.late}</span></td>
+          <td style="text-align:center;"><span class="badge badge-halfday">${s.halfday}</span></td>
           <td style="text-align:center;"><span class="badge badge-absent">${s.absent}</span></td>
         `;
         tbody.appendChild(tr);
@@ -293,8 +297,8 @@
         return;
       }
       const rows = [
-        ['Student Name', 'Present', 'Late', 'Absent'],
-        ...summaryData.map(s => [s.name, s.present, s.late, s.absent])
+        ['Student Name', 'Present', 'Late', 'Half Day', 'Absent'],
+        ...summaryData.map(s => [s.name, s.present, s.late, s.halfday, s.absent])
       ];
       const csv = rows.map(r => r.map(cell => `"${cell}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -342,9 +346,10 @@
           <td style="font-weight:500;" class="student-name-mobile">${(student.full_name || '').toUpperCase()}</td>
           <td style="text-align:right;">
             <div class="attendance-btns-mobile" style="display:inline-flex;gap:8px;">
-              <button style="${getBtnStyle('present','#15803d')}" onclick="markStatus('${student.id}','present')">Present</button>
-              <button style="${getBtnStyle('late','#b45309')}"    onclick="markStatus('${student.id}','late')">Late</button>
-              <button style="${getBtnStyle('absent','#dc2626')}"  onclick="markStatus('${student.id}','absent')">Absent</button>
+              <button style="${getBtnStyle('present','#15803d')}"  onclick="markStatus('${student.id}','present')">Present</button>
+              <button style="${getBtnStyle('late','#b45309')}"     onclick="markStatus('${student.id}','late')">Late</button>
+              <button style="${getBtnStyle('halfday','#1d4ed8')}"  onclick="markStatus('${student.id}','halfday')">Half Day</button>
+              <button style="${getBtnStyle('absent','#dc2626')}"   onclick="markStatus('${student.id}','absent')">Absent</button>
             </div>
           </td>
         `;
