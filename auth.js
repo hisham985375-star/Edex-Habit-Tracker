@@ -38,14 +38,36 @@ async function requireAuth(allowedRole = null) {
   return { user };
 }
 
+function isRecoveryUrl() {
+  const hash = window.location.hash || '';
+  const search = window.location.search || '';
+  const params = new URLSearchParams(search);
+  const hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+  return (
+    hashParams.get('type') === 'recovery' ||
+    params.get('type') === 'recovery' ||
+    (params.has('token_hash') && params.get('type') === 'recovery') ||
+    (params.has('code') && sessionStorage.getItem('edex_pending_reset') === '1')
+  );
+}
+
 async function redirectIfLoggedIn() {
+  if (window.__isPasswordRecovery) return;
+  if (isRecoveryUrl()) {
+    window.__isPasswordRecovery = true;
+    window.location.replace('reset_password.html' + window.location.search + window.location.hash);
+    return;
+  }
+
   const { data: { session } } = await db.auth.getSession();
+  if (window.__isPasswordRecovery) return;
   if (session) {
     const { data: profile } = await db
       .from('profiles')
       .select('*')
       .eq('id', session.user.id)
       .single();
+    if (window.__isPasswordRecovery) return;
       
     if (profile?.role === 'mentor') {
       window.location.href = 'mentor_dashboard.html';

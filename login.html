@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Edex Habit Tracker</title>
   <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      var params = new URLSearchParams(search);
+      var hashParams = new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash);
+      if (
+        hashParams.get('type') === 'recovery' ||
+        params.get('type') === 'recovery' ||
+        (params.has('token_hash') && params.get('type') === 'recovery') ||
+        (params.has('code') && sessionStorage.getItem('edex_pending_reset') === '1')
+      ) {
+        window.__isPasswordRecovery = true;
+        window.location.replace('reset_password.html' + search + hash);
+      }
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="auth-body">
@@ -40,12 +57,17 @@
   </div>
 
   <script src="supabaseClient.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=3"></script>
   <script>
-    // Check if this is a password recovery redirect
-    if (window.location.hash && window.location.hash.includes('type=recovery')) {
-      window.location.href = 'reset_password.html' + window.location.hash;
-    } else {
+    // Catch password recovery events even if Supabase already parsed/cleared the URL hash
+    db.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        window.__isPasswordRecovery = true;
+        window.location.replace('reset_password.html');
+      }
+    });
+
+    if (!window.__isPasswordRecovery) {
       redirectIfLoggedIn();
     }
 
