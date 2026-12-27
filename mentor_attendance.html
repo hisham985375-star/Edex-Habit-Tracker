@@ -151,7 +151,7 @@
   </div>
 
   <script src="supabaseClient.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=2"></script>
   <script>
     let mentor = null;
     let selectedDate = null;
@@ -184,8 +184,8 @@
         }
       });
 
-      const { data } = await db.from('profiles').select('id, full_name').eq('role', 'student').order('full_name');
-      students = data || [];
+      const { data } = await db.from('profiles').select('id, full_name, created_at').eq('role', 'student').order('full_name');
+      students = (data || []).filter(isVisibleStudent);
       await loadAttendance();
 
       document.getElementById('loader').style.display = 'none';

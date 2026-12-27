@@ -311,7 +311,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <a href="leaderboard.html?v=5" class="btn-outline-purple">
+          <a href="leaderboard.html?v=6" class="btn-outline-purple">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M8 21h8M12 17v4M7 4h10M5 4h14c1.1 0 2 .9 2 2v2c0 4.4-3.6 8-8 8s-8-3.6-8-8V6c0-1.1.9-2 2-2z" />
             </svg>
@@ -436,7 +436,7 @@
   </div>
 
   <script src="supabaseClient.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=2"></script>
   <script>
     let studentsData = [];
     let cachedRows = []; // { name, attStatus, html }
@@ -454,7 +454,7 @@
       const dateSelect = document.getElementById('dateSelect');
 
       const { data: students } = await db.from('profiles').select('*').eq('role', 'student').order('full_name');
-      studentsData = students || [];
+      studentsData = (students || []).filter(isVisibleStudent);
 
       // Add local timezone offset to show current local day correctly
       const now = new Date();

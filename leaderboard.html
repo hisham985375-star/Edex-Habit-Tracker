@@ -261,10 +261,11 @@
   </div>
 
   <script src="supabaseClient.js"></script>
-  <script src="auth.js"></script>
+  <script src="auth.js?v=2"></script>
   <script>
     let currentFilter = 'daily';
     let isMentor = false;
+    let visibleStudentIds = new Set();
 
     async function init() {
       // Check auth but don't strictly require a specific role, just any valid user
@@ -277,6 +278,16 @@
       const { data: profile } = await db.from('profiles').select('role').eq('id', session.user.id).single();
       isMentor = profile?.role === 'mentor';
       document.getElementById('backBtn').href = isMentor ? 'mentor_dashboard.html' : 'dashboard.html';
+
+      const { data: studentProfiles, error: studentProfilesError } = await db
+        .from('profiles')
+        .select('id, full_name, created_at')
+        .eq('role', 'student');
+      if (studentProfilesError) {
+        console.error('Error fetching student profiles:', studentProfilesError);
+      } else {
+        visibleStudentIds = new Set((studentProfiles || []).filter(isVisibleStudent).map(p => p.id));
+      }
 
       setFilter('daily');
       
@@ -347,10 +358,12 @@
         console.error("Error fetching leaderboard:", error);
       }
 
-      const leaderboard = (entries || []).map(e => ({
-        name: e.full_name,
-        points: parseInt(e.total_points, 10)
-      }));
+      const leaderboard = (entries || [])
+        .filter(e => visibleStudentIds.has(e.user_id))
+        .map(e => ({
+          name: e.full_name,
+          points: parseInt(e.total_points, 10)
+        }));
 
       renderLeaderboard(leaderboard);
     }
